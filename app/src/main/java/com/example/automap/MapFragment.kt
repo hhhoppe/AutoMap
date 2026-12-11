@@ -1,5 +1,7 @@
 package com.example.automap
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,11 +12,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.automap.data.model.User
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.IconStyle
 import com.yandex.mapkit.map.MapObjectTapListener
@@ -29,6 +36,18 @@ class MapFragment : Fragment() {
 
     private val tapListeners = mutableListOf<MapObjectTapListener>()
 
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+            getCurrentLocation()
+        } else {
+            moveCameraToDefault()
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -40,8 +59,57 @@ class MapFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
+
         val users = viewModel.getUsers()
         drawUsersOnMap(users)
+
+        checkLocationPermission()
+    }
+
+    private fun checkLocationPermission() {
+        val fineLocation = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+        val coarseLocation = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
+
+        if (fineLocation == PackageManager.PERMISSION_GRANTED || coarseLocation == PackageManager.PERMISSION_GRANTED) {
+            getCurrentLocation()
+        } else {
+            requestPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    private fun getCurrentLocation() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+
+        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+            if (location != null) {
+                val userPoint = Point(location.latitude, location.longitude)
+                mapView?.mapWindow?.map?.move(
+                    CameraPosition(userPoint, 15.0f, 0.0f, 0.0f)
+                )
+            } else {
+                moveCameraToDefault()
+            }
+        }.addOnFailureListener {
+            moveCameraToDefault()
+        }
+    }
+
+    private fun moveCameraToDefault() {
+        val users = viewModel.getUsers()
+        if (users.isNotEmpty()) {
+            mapView?.mapWindow?.map?.move(
+                CameraPosition(users[0].location, 12.0f, 0.0f, 0.0f)
+            )
+        }
     }
 
     private fun drawUsersOnMap(users: List<User>) {
@@ -63,7 +131,6 @@ class MapFragment : Fragment() {
             }
             placemark.setIconStyle(iconStyle)
 
-            // Создаем слушатель
             val listener = MapObjectTapListener { _, _ ->
                 Toast.makeText(
                     requireContext(),
@@ -77,14 +144,7 @@ class MapFragment : Fragment() {
         }
 
         if (users.isNotEmpty()) {
-            map.move(
-                CameraPosition(
-                    users[0].location,
-                    12.0f,
-                    0.0f,
-                    0.0f
-                )
-            )
+            map.move(CameraPosition(users[0].location, 12.0f, 0.0f, 0.0f))
         }
     }
 
@@ -116,7 +176,7 @@ class MapFragment : Fragment() {
     }
 
     override fun onStop() {
-        mapView?.onStop()
         super.onStop()
+        mapView?.onStop()
     }
 }
