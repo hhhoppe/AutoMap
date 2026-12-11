@@ -15,6 +15,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
+import android.content.Context
+import android.view.inputmethod.InputMethodManager
 
 class ProfileFragment : Fragment() {
 
@@ -90,6 +92,9 @@ class ProfileFragment : Fragment() {
     }
 
     private fun hideEditMode() {
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(requireView().windowToken, 0)
+
         tvName.isVisible = true
         tvCar.isVisible = true
         btnEdit.isVisible = true
