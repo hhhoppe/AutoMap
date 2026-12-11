@@ -5,6 +5,11 @@ import com.example.automap.data.model.User
 import com.yandex.mapkit.geometry.Point
 
 class UserRepository {
+    private val activities = mutableListOf(
+        Activity("1", "Сходка на Комсе", "Приезжайте, будет жарко!", Point(56.300375, 43.948276)),
+        Activity("2", "Дрифт на парковке", "Заряженные тачки, приезжайте смотреть", Point(56.249542, 43.878164))
+    )
+
     fun getUsers(): List<User> {
         return listOf(
             User("1", "Сергей", "ВАЗ 2105", Point(56.326887, 44.005986)),
@@ -17,9 +22,10 @@ class UserRepository {
     }
 
     fun getActivities(): List<Activity> {
-        return listOf(
-            Activity("1", "Сходка на Комсе", "Приезжайте, будет жарко!", Point(56.300375, 43.948276)),
-            Activity("2", "Дрифт на парковке", "Заряженные тачки, приезжайте смотреть", Point(56.249542, 43.878164))
-        )
+        return activities
+    }
+
+    fun addActivity(activity: Activity) {
+        activities.add(activity)
     }
 }

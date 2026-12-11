@@ -15,4 +15,8 @@ class MapViewModel : ViewModel() {
     fun getActivities(): List<Activity> {
         return repository.getActivities()
     }
+
+    fun addActivity(activity: Activity) {
+        repository.addActivity(activity)
+    }
 }

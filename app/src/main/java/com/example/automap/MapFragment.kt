@@ -11,16 +11,21 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.example.automap.data.model.Activity
 import com.example.automap.data.model.User
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.IconStyle
@@ -61,6 +66,17 @@ class MapFragment : Fragment() {
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
 
+        val fabAdd = view.findViewById<FloatingActionButton>(R.id.fabAddActivity)
+        fabAdd.setOnClickListener {
+            showAddActivityDialog()
+        }
+
+        refreshMap()
+
+        checkLocationPermission()
+    }
+
+    private fun refreshMap() {
         val users = viewModel.getUsers()
         val activities = viewModel.getActivities()
 
@@ -69,8 +85,46 @@ class MapFragment : Fragment() {
 
         drawUsersOnMap(users)
         drawActivitiesOnMap(activities)
+    }
 
-        checkLocationPermission()
+    private fun showAddActivityDialog() {
+        val builder = AlertDialog.Builder(requireContext())
+        builder.setTitle("Создать активность")
+
+        val container = LinearLayout(requireContext())
+        container.orientation = LinearLayout.VERTICAL
+        container.setPadding(50, 20, 50, 20)
+
+        val etTitle = EditText(requireContext())
+        etTitle.hint = "Название (например, Сходка)"
+        container.addView(etTitle)
+
+        val etDesc = EditText(requireContext())
+        etDesc.hint = "Описание"
+        container.addView(etDesc)
+
+        builder.setView(container)
+
+        builder.setPositiveButton("Создать") { _, _ ->
+            val title = etTitle.text.toString()
+            val desc = etDesc.text.toString()
+
+            if (title.isNotBlank()) {
+                val currentPoint = mapView?.mapWindow?.map?.cameraPosition?.target ?: return@setPositiveButton
+
+                val newActivity = Activity(
+                    id = System.currentTimeMillis().toString(),
+                    title = title,
+                    description = desc,
+                    location = currentPoint
+                )
+
+                viewModel.addActivity(newActivity)
+                refreshMap()
+            }
+        }
+        builder.setNegativeButton("Отмена", null)
+        builder.show()
     }
 
     private fun checkLocationPermission() {
@@ -169,13 +223,9 @@ class MapFragment : Fragment() {
             tapListeners.add(listener)
             placemark.addTapListener(WeakReference(listener))
         }
-
-        if (users.isNotEmpty()) {
-            map.move(CameraPosition(users[0].location, 12.0f, 0.0f, 0.0f))
-        }
     }
 
-    private fun drawActivitiesOnMap(activities: List<com.example.automap.data.model.Activity>) {
+    private fun drawActivitiesOnMap(activities: List<Activity>) {
         val map = mapView?.mapWindow?.map ?: return
         val mapObjects = map.mapObjects
 
