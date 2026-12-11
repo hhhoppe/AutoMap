@@ -32,6 +32,7 @@ class ChatsFragment : Fragment() {
         recyclerView.adapter = ChatAdapter(chats) { selectedChat ->
             val bundle = Bundle().apply {
                 putString("chatName", selectedChat.userName)
+                putString("chatId", selectedChat.id)
             }
             findNavController().navigate(R.id.chatDetailFragment, bundle)
         }
