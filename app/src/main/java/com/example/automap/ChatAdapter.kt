@@ -7,7 +7,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.automap.data.model.Chat
 
-class ChatAdapter(private val chats: List<Chat>) : RecyclerView.Adapter<ChatAdapter.ChatViewHolder>() {
+class ChatAdapter(
+    private val chats: List<Chat>,
+    private val onChatClick: (Chat) -> Unit) : RecyclerView.Adapter<ChatAdapter.ChatViewHolder>() {
 
     class ChatViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = view.findViewById(R.id.tvChatName)
@@ -32,6 +34,10 @@ class ChatAdapter(private val chats: List<Chat>) : RecyclerView.Adapter<ChatAdap
             holder.unread.text = chat.unreadCount.toString()
         } else {
             holder.unread.visibility = View.GONE
+        }
+
+        holder.itemView.setOnClickListener {
+            onChatClick(chat)
         }
     }
 

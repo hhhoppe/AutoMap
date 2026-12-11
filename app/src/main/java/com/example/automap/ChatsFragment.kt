@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.navigation.fragment.findNavController
 
 class ChatsFragment : Fragment() {
 
@@ -27,6 +28,12 @@ class ChatsFragment : Fragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvChats)
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = ChatAdapter(chats)
+
+        recyclerView.adapter = ChatAdapter(chats) { selectedChat ->
+            val bundle = Bundle().apply {
+                putString("chatName", selectedChat.userName)
+            }
+            findNavController().navigate(R.id.chatDetailFragment, bundle)
+        }
     }
 }

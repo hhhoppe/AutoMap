@@ -18,4 +18,9 @@
         android:id="@+id/profileFragment"
         android:name="com.example.automap.ProfileFragment"
         android:label="Профиль" />
+
+    <fragment
+        android:id="@+id/chatDetailFragment"
+        android:name="com.example.automap.ChatDetailFragment"
+        android:label="Диалог" />
 </navigation>
