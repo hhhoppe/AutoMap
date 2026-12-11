@@ -32,7 +32,7 @@ class ChatDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val chatName = arguments?.getString("chatName") ?: "Чат"
-        chatId = arguments?.getString("chatId") ?: "1" // Получаем ID чата
+        chatId = arguments?.getString("chatId") ?: "1"
 
         view.findViewById<TextView>(R.id.tvChatTitle).text = chatName
 
@@ -63,12 +63,11 @@ class ChatDetailFragment : Fragment() {
 
                 ChatManager.addMessage(chatId, newMessage)
 
-                messageAdapter.addMessage(newMessage)
+                messageAdapter.notifyItemInserted(messagesList.size - 1)
 
                 etMessage.text.clear()
                 rvMessages.scrollToPosition(messageAdapter.itemCount - 1)
             }
         }
-
     }
 }

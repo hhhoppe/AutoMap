@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.asStateFlow
 object ChatManager {
     private val chatMessages = mutableMapOf<String, MutableList<Message>>()
 
+    private val unreadCounts = mutableMapOf<String, Int>()
+
     private val _chatsFlow = MutableStateFlow<List<Chat>>(emptyList())
     val chatsFlow: StateFlow<List<Chat>> = _chatsFlow.asStateFlow()
 
@@ -26,6 +28,10 @@ object ChatManager {
         chatMessages["4"] = mutableListOf(
             Message("5", "Кидай координаты", "Пн", false)
         )
+
+        unreadCounts["1"] = 2
+        unreadCounts["3"] = 1
+
         updateChats()
     }
 
@@ -39,25 +45,24 @@ object ChatManager {
     }
 
     fun markAsRead(chatId: String) {
-        val chats = _chatsFlow.value.map {
-            if (it.id == chatId) it.copy(unreadCount = 0) else it
-        }
-        _chatsFlow.value = chats
+        unreadCounts[chatId] = 0
+        updateChats()
     }
 
     private fun updateChats() {
         val updatedChats = listOf(
-            createChat("1", "Александр", "12:30", 2),
-            createChat("2", "Руслан", "Вчера", 0),
-            createChat("3", "Петр", "Вчера", 1),
-            createChat("4", "Роман", "Пн", 0)
+            createChat("1", "Александр", "12:30"),
+            createChat("2", "Руслан", "Вчера"),
+            createChat("3", "Петр", "Вчера"),
+            createChat("4", "Роман", "Пн")
         )
         _chatsFlow.value = updatedChats
     }
 
-    private fun createChat(id: String, name: String, time: String, unread: Int): Chat {
+    private fun createChat(id: String, name: String, time: String): Chat {
         val messages = chatMessages[id] ?: mutableListOf()
         val lastText = messages.lastOrNull()?.text ?: ""
+        val unread = unreadCounts[id] ?: 0
         return Chat(id, name, lastText, time, unread)
     }
 }
