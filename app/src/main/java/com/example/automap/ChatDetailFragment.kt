@@ -62,10 +62,13 @@ class ChatDetailFragment : Fragment() {
                 )
 
                 ChatManager.addMessage(chatId, newMessage)
+
                 messageAdapter.addMessage(newMessage)
+
                 etMessage.text.clear()
                 rvMessages.scrollToPosition(messageAdapter.itemCount - 1)
             }
         }
+
     }
 }
