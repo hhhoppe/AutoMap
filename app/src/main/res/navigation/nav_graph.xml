@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/mapFragment">
+
+    <fragment
+        android:id="@+id/mapFragment"
+        android:name="com.example.automap.MapFragment"
+        android:label="Карта" />
+
+    <fragment
+        android:id="@+id/chatsFragment"
+        android:name="com.example.automap.ChatsFragment"
+        android:label="Чаты" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.automap.ProfileFragment"
+        android:label="Профиль" />
+</navigation>
