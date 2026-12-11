@@ -63,12 +63,17 @@ class ProfileFragment : Fragment() {
             }
         }
 
+        val ivAvatar = view.findViewById<android.widget.ImageView>(R.id.ivAvatar)
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.userName.collect { name ->
                         tvName.text = name
                         etName.setText(name)
+
+                        val bitmap = com.example.automap.utils.AvatarUtils.createAvatarBitmap(name)
+                        ivAvatar.setImageBitmap(bitmap)
                     }
                 }
                 launch {

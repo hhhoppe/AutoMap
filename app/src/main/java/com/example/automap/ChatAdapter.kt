@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.automap.data.model.Chat
+import com.example.automap.utils.AvatarUtils
 
 class ChatAdapter(
     private val chats: List<Chat>,
@@ -16,6 +17,7 @@ class ChatAdapter(
         val message: TextView = view.findViewById(R.id.tvChatLastMessage)
         val time: TextView = view.findViewById(R.id.tvChatTime)
         val unread: TextView = view.findViewById(R.id.tvUnreadCount)
+        val avatar: android.widget.ImageView = view.findViewById(R.id.ivChatAvatar)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChatViewHolder {
@@ -28,6 +30,9 @@ class ChatAdapter(
         holder.name.text = chat.userName
         holder.message.text = chat.lastMessage
         holder.time.text = chat.time
+
+        val bitmap = AvatarUtils.createAvatarBitmap(chat.userName)
+        holder.avatar.setImageBitmap(bitmap)
 
         if (chat.unreadCount > 0) {
             holder.unread.visibility = View.VISIBLE
