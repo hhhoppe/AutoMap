@@ -29,8 +29,9 @@ object ChatManager {
             Message("5", "Кидай координаты", "Пн", false)
         )
 
-        unreadCounts["1"] = 2
+        unreadCounts["2"] = 1
         unreadCounts["3"] = 1
+        unreadCounts["4"] = 1
 
         updateChats()
     }

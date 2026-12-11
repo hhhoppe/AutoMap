@@ -9,7 +9,8 @@
         android:id="@+id/ivChatAvatar"
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:background="@drawable/ic_launcher_background"
+        android:background="@drawable/bg_avatar"
+        android:clipToOutline="true"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
