@@ -1,14 +1,14 @@
 package com.example.automap.data
 
+import android.content.Context
 import com.example.automap.data.model.Activity
 import com.example.automap.data.model.User
 import com.yandex.mapkit.geometry.Point
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
-class UserRepository {
-    private val activities = mutableListOf(
-        Activity("1", "Сходка на Комсе", "Приезжайте, будет жарко!", Point(56.300375, 43.948276)),
-        Activity("2", "Дрифт на парковке", "Заряженные тачки, приезжайте смотреть", Point(56.249542, 43.878164))
-    )
+class UserRepository(context: Context) {
+    private val dao = DatabaseProvider.getDatabase(context).activityDao()
 
     fun getUsers(): List<User> {
         return listOf(
@@ -21,11 +21,28 @@ class UserRepository {
         )
     }
 
-    fun getActivities(): List<Activity> {
-        return activities
+    fun getActivitiesFlow(): Flow<List<Activity>> {
+        return dao.getAll().map { entities ->
+            entities.map { entity ->
+                Activity(
+                    id = entity.id,
+                    title = entity.title,
+                    description = entity.description,
+                    location = Point(entity.latitude, entity.longitude)
+                )
+            }
+        }
     }
 
-    fun addActivity(activity: Activity) {
-        activities.add(activity)
+    suspend fun addActivity(activity: Activity) {
+        dao.insert(
+            ActivityEntity(
+                id = activity.id,
+                title = activity.title,
+                description = activity.description,
+                latitude = activity.location.latitude,
+                longitude = activity.location.longitude
+            )
+        )
     }
 }

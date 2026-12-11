@@ -21,6 +21,9 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.automap.data.model.Activity
 import com.example.automap.data.model.User
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -29,9 +32,11 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.yandex.mapkit.geometry.Point
 import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.IconStyle
+import com.yandex.mapkit.map.InputListener
 import com.yandex.mapkit.map.MapObjectTapListener
 import com.yandex.mapkit.mapview.MapView
 import com.yandex.runtime.image.ImageProvider
+import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 
 class MapFragment : Fragment() {
@@ -52,6 +57,13 @@ class MapFragment : Fragment() {
         }
     }
 
+    private val inputListener = object : InputListener {
+        override fun onMapTap(map: com.yandex.mapkit.map.Map, point: Point) {}
+        override fun onMapLongTap(map: com.yandex.mapkit.map.Map, point: Point) {
+            showAddActivityDialog(point)
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -66,19 +78,26 @@ class MapFragment : Fragment() {
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
 
+        mapView?.mapWindow?.map?.addInputListener(WeakReference(inputListener))
+
         val fabAdd = view.findViewById<FloatingActionButton>(R.id.fabAddActivity)
         fabAdd.setOnClickListener {
-            showAddActivityDialog()
+            showAddActivityDialog(null)
         }
 
-        refreshMap()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.activitiesFlow.collect { activities ->
+                    refreshMap(activities)
+                }
+            }
+        }
 
         checkLocationPermission()
     }
 
-    private fun refreshMap() {
+    private fun refreshMap(activities: List<Activity>) {
         val users = viewModel.getUsers()
-        val activities = viewModel.getActivities()
 
         mapView?.mapWindow?.map?.mapObjects?.clear()
         tapListeners.clear()
@@ -87,7 +106,7 @@ class MapFragment : Fragment() {
         drawActivitiesOnMap(activities)
     }
 
-    private fun showAddActivityDialog() {
+    private fun showAddActivityDialog(point: Point?) {
         val builder = AlertDialog.Builder(requireContext())
         builder.setTitle("Создать активность")
 
@@ -110,17 +129,16 @@ class MapFragment : Fragment() {
             val desc = etDesc.text.toString()
 
             if (title.isNotBlank()) {
-                val currentPoint = mapView?.mapWindow?.map?.cameraPosition?.target ?: return@setPositiveButton
+                val targetPoint = point ?: mapView?.mapWindow?.map?.cameraPosition?.target ?: return@setPositiveButton
 
                 val newActivity = Activity(
                     id = System.currentTimeMillis().toString(),
                     title = title,
                     description = desc,
-                    location = currentPoint
+                    location = targetPoint
                 )
 
                 viewModel.addActivity(newActivity)
-                refreshMap()
             }
         }
         builder.setNegativeButton("Отмена", null)

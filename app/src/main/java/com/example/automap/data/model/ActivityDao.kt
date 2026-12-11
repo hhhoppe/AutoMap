@@ -1,0 +1,16 @@
+package com.example.automap.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ActivityDao {
+    @Query("SELECT * FROM activities")
+    fun getAll(): Flow<List<ActivityEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(activity: ActivityEntity)
+}
