@@ -1,5 +1,6 @@
 package com.example.automap.data
 
+import com.example.automap.data.model.Activity
 import com.example.automap.data.model.User
 import com.yandex.mapkit.geometry.Point
 
@@ -12,6 +13,13 @@ class UserRepository {
             User("4", "Александр", "ВАЗ 2115", Point(56.359240, 41.318650)),
             User("5", "Руслан", "Hyndai Sonata", Point(56.288734, 43.936510)),
             User("6", "Нуриддин", "Kia Rio", Point(56.298115, 44.041820))
+        )
+    }
+
+    fun getActivities(): List<Activity> {
+        return listOf(
+            Activity("1", "Сходка на Комсе", "Приезжайте, будет жарко!", Point(56.300375, 43.948276)),
+            Activity("2", "Дрифт на парковке", "Заряженные тачки, приезжайте смотреть", Point(56.249542, 43.878164))
         )
     }
 }

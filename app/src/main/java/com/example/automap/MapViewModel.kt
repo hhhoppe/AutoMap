@@ -2,6 +2,7 @@ package com.example.automap
 
 import androidx.lifecycle.ViewModel
 import com.example.automap.data.UserRepository
+import com.example.automap.data.model.Activity
 import com.example.automap.data.model.User
 
 class MapViewModel : ViewModel() {
@@ -9,5 +10,9 @@ class MapViewModel : ViewModel() {
 
     fun getUsers(): List<User> {
         return repository.getUsers()
+    }
+
+    fun getActivities(): List<Activity> {
+        return repository.getActivities()
     }
 }

@@ -62,7 +62,13 @@ class MapFragment : Fragment() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
 
         val users = viewModel.getUsers()
+        val activities = viewModel.getActivities()
+
+        mapView?.mapWindow?.map?.mapObjects?.clear()
+        tapListeners.clear()
+
         drawUsersOnMap(users)
+        drawActivitiesOnMap(activities)
 
         checkLocationPermission()
     }
@@ -140,9 +146,6 @@ class MapFragment : Fragment() {
         val map = mapView?.mapWindow?.map ?: return
         val mapObjects = map.mapObjects
 
-        mapObjects.clear()
-        tapListeners.clear()
-
         for (user in users) {
             val placemark = mapObjects.addPlacemark(user.location)
 
@@ -170,6 +173,62 @@ class MapFragment : Fragment() {
         if (users.isNotEmpty()) {
             map.move(CameraPosition(users[0].location, 12.0f, 0.0f, 0.0f))
         }
+    }
+
+    private fun drawActivitiesOnMap(activities: List<com.example.automap.data.model.Activity>) {
+        val map = mapView?.mapWindow?.map ?: return
+        val mapObjects = map.mapObjects
+
+        for (activity in activities) {
+            val placemark = mapObjects.addPlacemark(activity.location)
+
+            val activityBitmap = createActivityBitmap()
+            placemark.setIcon(ImageProvider.fromBitmap(activityBitmap))
+
+            val iconStyle = IconStyle().apply {
+                scale = 0.8f
+                anchor = PointF(0.5f, 0.5f)
+            }
+            placemark.setIconStyle(iconStyle)
+
+            val listener = MapObjectTapListener { _, _ ->
+                Toast.makeText(
+                    requireContext(),
+                    "${activity.title}\n${activity.description}",
+                    Toast.LENGTH_LONG
+                ).show()
+                true
+            }
+            tapListeners.add(listener)
+            placemark.addTapListener(WeakReference(listener))
+        }
+    }
+
+    private fun createActivityBitmap(): Bitmap {
+        val size = 100
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+        val paint = Paint().apply {
+            isAntiAlias = true
+            color = "#E91E63".toColorInt()
+        }
+
+        canvas.save()
+        canvas.rotate(45f, size / 2f, size / 2f)
+        canvas.drawRect(
+            size / 2f - 25f, size / 2f - 25f,
+            size / 2f + 25f, size / 2f + 25f,
+            paint
+        )
+        canvas.restore()
+
+        paint.color = Color.WHITE
+        paint.textSize = 50f
+        paint.textAlign = Paint.Align.CENTER
+        val yPos = (size / 2f) - ((paint.descent() + paint.ascent()) / 2f)
+        canvas.drawText("!", size / 2f, yPos, paint)
+
+        return bitmap
     }
 
     private fun createAvatarBitmap(name: String): Bitmap {

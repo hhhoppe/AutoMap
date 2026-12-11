@@ -17,7 +17,7 @@ object ChatManager {
     init {
         chatMessages["1"] = mutableListOf(
             Message("1", "Привет! Где собираемся?", "12:00", false),
-            Message("2", "На Ленинградской, как обычно", "12:01", true)
+            Message("2", "На Комсе, как обычно", "12:01", true)
         )
         chatMessages["2"] = mutableListOf(
             Message("3", "Крутая тачка на фото", "Вчера", false)
