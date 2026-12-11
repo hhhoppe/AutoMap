@@ -35,7 +35,6 @@ class MapFragment : Fragment() {
     private val viewModel: MapViewModel by viewModels()
 
     private val tapListeners = mutableListOf<MapObjectTapListener>()
-
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
     private val requestPermissionLauncher = registerForActivityResult(
@@ -95,6 +94,7 @@ class MapFragment : Fragment() {
                 mapView?.mapWindow?.map?.move(
                     CameraPosition(userPoint, 15.0f, 0.0f, 0.0f)
                 )
+                addMyLocationPlacemark(userPoint)
             } else {
                 moveCameraToDefault()
             }
@@ -110,6 +110,30 @@ class MapFragment : Fragment() {
                 CameraPosition(users[0].location, 12.0f, 0.0f, 0.0f)
             )
         }
+    }
+
+    private fun addMyLocationPlacemark(point: Point) {
+        val map = mapView?.mapWindow?.map ?: return
+        val size = 120
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+        val paint = Paint().apply {
+            isAntiAlias = true
+            color = "#2196F3".toColorInt()
+        }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 8f
+        paint.color = Color.WHITE
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 4f, paint)
+
+        val myPlacemark = map.mapObjects.addPlacemark(point)
+        myPlacemark.setIcon(ImageProvider.fromBitmap(bitmap))
+        myPlacemark.setIconStyle(IconStyle().apply {
+            scale = 0.4f
+            anchor = PointF(0.5f, 0.5f)
+        })
     }
 
     private fun drawUsersOnMap(users: List<User>) {
